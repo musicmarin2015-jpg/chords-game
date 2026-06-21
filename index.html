@@ -200,7 +200,6 @@
   .option-btn.opt-t { background: linear-gradient(135deg, #56ab2f, #a8e063); }
   .option-btn.opt-s { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
   .option-btn.opt-d { background: linear-gradient(135deg, #ff512f, #f09819); }
-  /* Для режима "Мини-история" — светлый фон, темный текст */
   .option-btn.seq-btn {
     background: linear-gradient(135deg, #e8e8f0, #f5f5fa);
     color: #2c2c3e;
@@ -340,7 +339,6 @@
   <h1>🎼 Главные трезвучия лада</h1>
   <p class="subtitle">Знакомство с тремя главными функциями музыки</p>
 
-  <!-- ГЛАВНОЕ МЕНЮ -->
   <div id="menu" class="screen active">
     <div class="theory-block">
       <h3>🎵 Что такое главные трезвучия?</h3>
@@ -422,7 +420,6 @@
     </div>
   </div>
 
-  <!-- ИГРОВОЙ ЭКРАН -->
   <div id="game" class="screen">
     <div class="score-panel">
       <span>Вопрос: <span id="qNum">1</span>/<span id="qTotal">8</span></span>
@@ -438,7 +435,6 @@
       </button>
     </div>
 
-    <!-- Напоминание D-S для режима "Мини-история" -->
     <div class="game-hint" id="gameHint" style="display:none;">
       Помни: <span class="mini-forbidden">D — S</span>
     </div>
@@ -455,7 +451,6 @@
     </div>
   </div>
 
-  <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
   <div id="results" class="screen">
     <div class="theory-block center">
       <h3>🎉 Молодец!</h3>
@@ -468,23 +463,20 @@
 </div>
 
 <script>
-// Установка пути к аудиофайлам
-const AUDIO_PATH = 'audio/';
+const AUDIO_PATH = '';
 
-// Последовательности для режима "Мини-история"
 const SEQUENCES = [
   ['T', 'S', 'D', 'T'],
   ['T', 'S', 'T', 'D', 'T'],
   ['T', 'D', 'T', 'S', 'T']
 ];
 
-// Функция для воспроизведения MP3 файла
 function playAudio(file, callback) {
   const audio = new Audio(AUDIO_PATH + file + '.mp3');
   
   audio.onerror = (e) => {
     console.error(`Ошибка загрузки файла ${file}.mp3:`, e);
-    alert(`Не удалось воспроизвести файл ${file}.mp3. Проверьте папку audio/ и наличие файла.`);
+    alert(`Не удалось воспроизвести файл ${file}.mp3. Проверьте наличие файла.`);
     if (callback) callback();
   };
   
@@ -494,7 +486,7 @@ function playAudio(file, callback) {
     })
     .catch(e => {
       console.error(`Ошибка воспроизведения файла ${file}.mp3:`, e);
-      alert('Не удается воспроизвести звук. Возможно, браузер блокирует автоматическое воспроизведение. Нажмите на кнопку "Послушать" вручную.');
+      alert('Не удается воспроизвести звук.');
       if (callback) callback();
     });
 }
@@ -551,7 +543,6 @@ function generateQuestions() {
     for (let i = 0; i < 8; i++) {
       let availableChords;
       
-      // Если последний аккорд уже был 2 раза подряд, исключаем его
       if (consecutiveCount >= 2 && lastChord) {
         availableChords = allChords.filter(chord => chord !== lastChord);
       } else {
@@ -560,7 +551,6 @@ function generateQuestions() {
       
       const chord = availableChords[Math.floor(Math.random() * availableChords.length)];
       
-      // Обновляем счетчик повторений
       if (chord === lastChord) {
         consecutiveCount++;
       } else {
@@ -575,7 +565,6 @@ function generateQuestions() {
       });
     }
   } else {
-    // Для режима "Мини-история" генерируем случайные последовательности
     const numQuestions = 4;
     for (let i = 0; i < numQuestions; i++) {
       const randomIndex = Math.floor(Math.random() * SEQUENCES.length);
@@ -746,8 +735,7 @@ document.addEventListener('DOMContentLoaded', function() {
   requiredFiles.forEach(file => {
     const testAudio = new Audio(AUDIO_PATH + file + '.mp3');
     testAudio.addEventListener('error', () => {
-      console.error(`Файл ${file}.mp3 не найден в папке ${AUDIO_PATH}`);
-      alert(`Ошибка: файл ${file}.mp3 не найден. Проверьте папку audio/ и разместите файлы там.`);
+      console.error(`Файл ${file}.mp3 не найден`);
     });
   });
 });
