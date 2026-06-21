@@ -351,7 +351,7 @@
     </div>
 
     <div class="theory-block">
-      <h3>👑 Познакомься с каждой функцией</h3>
+      <h3> Познакомься с каждой функцией</h3>
       <p style="margin-bottom:15px;">Нажми на кнопку, чтобы услышать аккорд и почувствовать его характер:</p>
       
       <div class="function-cards">
@@ -422,11 +422,11 @@
 
   <div id="game" class="screen">
     <div class="score-panel">
-      <span>Вопрос: <span id="qNum">1</span>/<span id="qTotal">8</span></span>
+      <span>Вопрос: <span id="qNum">1</span>/<span id="qTotal">4</span></span>
       <span>Очки: <span id="score">0</span></span>
       <span>Режим: <span id="modeName">—</span></span>
     </div>
-    <div class="progress"><div class="progress-bar" id="progressBar" style="width:10%"></div></div>
+    <div class="progress"><div class="progress-bar" id="progressBar" style="width:25%"></div></div>
 
     <div class="question-box">
       <div class="question-text" id="questionText">Прослушай аккорд и выбери его функцию:</div>
@@ -454,7 +454,7 @@
   <div id="results" class="screen">
     <div class="theory-block center">
       <h3>🎉 Молодец!</h3>
-      <div class="final-score"><span id="finalScore">0</span> / <span id="finalTotal">8</span></div>
+      <div class="final-score"><span id="finalScore">0</span> / <span id="finalTotal">4</span></div>
       <p id="resultMessage" style="font-size:1.2em; margin:20px 0; line-height:1.6;"></p>
       <button class="btn" onclick="goToMenu()">🏠 В главное меню</button>
       <button class="btn secondary" onclick="restartGame()">🔄 Ещё раз</button>
@@ -465,11 +465,22 @@
 <script>
 const AUDIO_PATH = '';
 
+// 3 классически правильные последовательности (без D→S!)
 const SEQUENCES = [
   ['T', 'S', 'D', 'T'],
   ['T', 'S', 'T', 'D', 'T'],
   ['T', 'D', 'T', 'S', 'T']
 ];
+
+// Функция перемешивания массива (алгоритм Фишера-Йетса)
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function playAudio(file, callback) {
   const audio = new Audio(AUDIO_PATH + file + '.mp3');
@@ -565,16 +576,23 @@ function generateQuestions() {
       });
     }
   } else {
-    const numQuestions = 4;
-    for (let i = 0; i < numQuestions; i++) {
-      const randomIndex = Math.floor(Math.random() * SEQUENCES.length);
-      const seq = SEQUENCES[randomIndex];
+    // Перемешиваем 3 последовательности — каждая встретится ровно 1 раз
+    const shuffled = shuffle(SEQUENCES);
+    for (let i = 0; i < shuffled.length; i++) {
+      const seq = shuffled[i];
       questions.push({
         type: 'sequence',
         sequence: seq,
         correct: seq.join('-')
       });
     }
+    // Добавляем 4-й вопрос — случайная последовательность из трёх (одна повторится)
+    const extraSeq = SEQUENCES[Math.floor(Math.random() * SEQUENCES.length)];
+    questions.push({
+      type: 'sequence',
+      sequence: extraSeq,
+      correct: extraSeq.join('-')
+    });
   }
 }
 
@@ -593,7 +611,7 @@ function showQuestion() {
       '🎧 Прослушай аккорд. Какая это функция?';
     
     const opts = [
-      { key: 'T', label: 'T — Тоника', sub: 'I ступень', icon: '🏠', cls: 'opt-t' },
+      { key: 'T', label: 'T — Тоника', sub: 'I ступень', icon: '', cls: 'opt-t' },
       { key: 'S', label: 'S — Субдоминанта', sub: 'IV ступень', icon: '<span class="walk-right">🚶</span>', cls: 'opt-s' },
       { key: 'D', label: 'D — Доминанта', sub: 'V ступень', icon: '⚡', cls: 'opt-d' }
     ];
@@ -608,11 +626,12 @@ function showQuestion() {
     setTimeout(() => playChord(q.chord), 350);
   } else {
     document.getElementById('questionText').innerHTML = 
-      '🎭 Прослушай последовательность аккордов. Какой порядок звучал?';
+      ' Прослушай последовательность аккордов. Какой порядок звучал?';
     
+    // 3 варианта — все гармонически правильные
     const variants = [
       { key: 'T-S-D-T', label: 'T — S — D — T', icon: '🏠' },
-      { key: 'T-S-T-D-T', label: 'T — S — T — D — T', icon: '<span class="walk-right">🚶</span>' },
+      { key: 'T-S-T-D-T', label: 'T — S — T — D — T', icon: '<span class="walk-right"></span>' },
       { key: 'T-D-T-S-T', label: 'T — D — T — S — T', icon: '⚡' }
     ];
     variants.forEach(v => {
@@ -681,7 +700,7 @@ function getExplanation(q) {
     return descriptions[q.correct];
   } else {
     const parts = q.correct.split('-').map(k => {
-      if (k === 'T') return '🏠 T';
+      if (k === 'T') return ' T';
       if (k === 'S') return '<span class="walk-right">🚶</span> S';
       return '⚡ D';
     });
@@ -709,7 +728,7 @@ function showResults() {
   document.getElementById('finalTotal').textContent = questions.length;
   const percent = score / questions.length;
   let msg = '';
-  if (percent === 1) msg = '🌟 Блестяще! Ты уже отлично чувствуешь функции!<br>Попробуй послушать любимую песню и найти в ней тонику, субдоминанту и доминанту.';
+  if (percent === 1) msg = ' Блестяще! Ты уже отлично чувствуешь функции!<br>Попробуй послушать любимую песню и найти в ней тонику, субдоминанту и доминанту.';
   else if (percent >= 0.75) msg = '👏 Отлично! Ты хорошо различаешь три главные функции.<br>Продолжай слушать внимательно — и слух станет ещё острее!';
   else if (percent >= 0.5) msg = '👍 Неплохо! Ты уже узнаёшь функции.<br>Вернись к карточкам и послушай каждый аккорд ещё раз.';
   else msg = '💪 Не расстраивайся! Слух развивается постепенно.<br>Послушай аккорды в разделе теории и попробуй снова.';
