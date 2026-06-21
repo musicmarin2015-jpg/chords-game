@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Знакомство с главными трезвучиями лада</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    min-height: 100vh;
+    color: #fff;
+    padding: 20px;
+  }
+  .container {
+    max-width: 950px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(15px);
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+  }
+  h1 {
+    text-align: center;
+    font-size: 2.3em;
+    margin-bottom: 8px;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+  }
+  .subtitle {
+    text-align: center;
+    opacity: 0.9;
+    margin-bottom: 30px;
+    font-style: italic;
+    font-size: 1.1em;
+  }
+  .screen { display: none; animation: fadeIn 0.5s; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .theory-block {
+    background: rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 25px;
+    margin: 18px 0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .theory-block h3 { 
+    color: #ffd700; 
+    margin-bottom: 15px; 
+    font-size: 1.4em;
+  }
+  .function-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .function-card {
+    border-radius: 20px;
+    padding: 25px;
+    cursor: pointer;
+    transition: all 0.4s;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .function-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+  }
+  .function-card.tonic {
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
+  }
+  .function-card.subdominant {
+    background: linear-gradient(135deg, #2193b0, #6dd5ed);
+  }
+  .function-card.dominant {
+    background: linear-gradient(135deg, #ff512f, #f09819);
+  }
+  .function-card .icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .function-card .roman {
+    font-size: 4.5em;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 2px 3px 6px rgba(0,0,0,0.3);
+    margin-bottom: 5px;
+    font-family: 'Georgia', serif;
+    letter-spacing: 2px;
+  }
+  .function-card .name {
+    font-size: 1.6em;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .function-card .desc {
+    font-size: 1em;
+    line-height: 1.5;
+    margin-bottom: 15px;
+  }
+  .function-card .notes {
+    background: rgba(0,0,0,0.2);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-family: 'Cambria Math', serif;
+    font-size: 1.1em;
+    display: inline-block;
+  }
+  .play-chord-btn {
+    background: rgba(255,255,255,0.95);
+    color: #333;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 1em;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .play-chord-btn:hover {
+    transform: scale(1.05);
+    background: #fff;
+  }
+  .btn {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    border: none;
+    color: white;
+    padding: 15px 35px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    margin: 10px 5px;
+    transition: all 0.3s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+  .btn.secondary { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .btn.danger { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .center { text-align: center; }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+  }
+  .menu-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05));
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 18px;
+    padding: 25px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+  }
+  .menu-card:hover {
+    transform: translateY(-5px);
+    border-color: #ffd700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+  .menu-card .icon { font-size: 3em; margin-bottom: 10px; }
+  .menu-card h3 { color: #ffd700; margin-bottom: 10px; font-size: 1.3em; }
+  .menu-card p { font-size: 0.95em; opacity: 0.9; }
+  .question-box {
+    background: rgba(0,0,0,0.25);
+    border-radius: 18px;
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .question-text { font-size: 1.4em; margin-bottom: 20px; }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+  }
+  .option-btn {
+    padding: 25px 15px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    border: 3px solid transparent;
+    transition: all 0.3s;
+    color: white;
+    text-align: center;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+  .option-btn .big-icon { font-size: 2.5em; display: block; margin-bottom: 8px; }
+  .option-btn.opt-t { background: linear-gradient(135deg, #56ab2f, #a8e063); }
+  .option-btn.opt-s { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+  .option-btn.opt-d { background: linear-gradient(135deg, #ff512f, #f09819); }
+  /* Для режима "Мини-история" — светлый фон, темный текст */
+  .option-btn.seq-btn {
+    background: linear-gradient(135deg, #e8e8f0, #f5f5fa);
+    color: #2c2c3e;
+    text-shadow: none;
+    border: 2px solid rgba(100, 100, 140, 0.3);
+    font-size: 1.4em;
+    letter-spacing: 1px;
+  }
+  .option-btn.seq-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d8d8e5, #ececf5);
+    border-color: rgba(100, 100, 140, 0.5);
+  }
+  .option-btn:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .option-btn.correct {
+    border-color: #fff !important;
+    box-shadow: 0 0 30px rgba(255,255,255,0.7) !important;
+    animation: pulse 0.6s;
+  }
+  .option-btn.seq-btn.correct {
+    border-color: #56ab2f !important;
+    box-shadow: 0 0 30px rgba(86, 171, 47, 0.5) !important;
+    background: linear-gradient(135deg, #c8f7c5, #a8e6a3) !important;
+  }
+  .option-btn.wrong {
+    opacity: 0.4;
+    transform: scale(0.95);
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 12px;
+    margin: 15px 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff6b6b);
+    transition: width 0.4s;
+  }
+  .score-panel {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(0,0,0,0.25);
+    padding: 15px 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    font-size: 1.05em;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .feedback {
+    padding: 18px;
+    border-radius: 12px;
+    margin: 18px 0;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+    font-size: 1.1em;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.3s; }
+  .feedback.good { background: rgba(56, 239, 125, 0.3); border: 2px solid #38ef7d; }
+  .feedback.bad { background: rgba(245, 87, 108, 0.3); border: 2px solid #f5576c; }
+  .final-score {
+    font-size: 3.5em;
+    text-align: center;
+    margin: 20px 0;
+    color: #ffd700;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+  }
+  .hint-block {
+    background: rgba(255, 215, 0, 0.15);
+    border-left: 4px solid #ffd700;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 0.98em;
+    line-height: 1.6;
+  }
+  .hint-block b { color: #ffd700; }
+  .walk-right {
+    display: inline-block;
+    transform: scaleX(-1);
+  }
+  .forbidden-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(255, 87, 108, 0.15);
+    border: 2px solid rgba(255, 87, 108, 0.5);
+    border-radius: 12px;
+    padding: 12px 22px;
+    margin: 12px 0;
+  }
+  .forbidden-rule .forbidden-text {
+    font-family: 'Georgia', serif;
+    font-size: 1.8em;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #fff;
+    position: relative;
+    text-decoration: line-through;
+    text-decoration-color: #ff6b6b;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.1em;
+  }
+  .game-hint {
+    text-align: center;
+    margin: 15px 0;
+    opacity: 1;
+    font-style: italic;
+    color: #fff;
+    font-size: 1.1em;
+  }
+  .game-hint .mini-forbidden {
+    font-family: 'Georgia', serif;
+    font-size: 1.4em;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: line-through;
+    text-decoration-color: #ff6b6b;
+    text-decoration-thickness: 3px;
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎼 Главные трезвучия лада</h1>
+  <p class="subtitle">Знакомство с тремя главными функциями музыки</p>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div id="menu" class="screen active">
+    <div class="theory-block">
+      <h3>🎵 Что такое главные трезвучия?</h3>
+      <p style="line-height:1.7; font-size:1.05em;">
+        В любой тональности есть семь ступеней — как семь нот в гамме. 
+        Но среди них выделяются <b>три самые главные</b>: <b>I</b>, <b>IV</b> и <b>V</b> ступени. 
+        Именно на них строятся <b>главные трезвучия лада</b>. Они управляют всей музыкой, 
+        и у каждого — свой характер, своё настроение и своя <b>функция</b>.
+      </p>
+    </div>
+
+    <div class="theory-block">
+      <h3>👑 Познакомься с каждой функцией</h3>
+      <p style="margin-bottom:15px;">Нажми на кнопку, чтобы услышать аккорд и почувствовать его характер:</p>
+      
+      <div class="function-cards">
+        <div class="function-card tonic">
+          <span class="icon">🏠</span>
+          <div class="roman">I</div>
+          <div class="name">Тоника</div>
+          <div class="desc">
+            <b>Покой, дом, отдых.</b><br>
+            Это «родной дом» музыки. Здесь всё начинается и здесь всё заканчивается. 
+            Тоника звучит устойчиво, спокойно, как будто ты вернулся домой.
+          </div>
+          <div class="notes">до – ми – соль</div><br>
+          <button class="play-chord-btn" onclick="playChord('T')">🔊 Послушать</button>
+        </div>
+
+        <div class="function-card subdominant">
+          <span class="icon"><span class="walk-right">🚶</span></span>
+          <div class="roman">IV</div>
+          <div class="name">Субдоминанта</div>
+          <div class="desc">
+            <b>Движение, путь, раздумье.</b><br>
+            Это «дорога вдаль от дома». Субдоминанта уводит нас в путешествие, 
+            создаёт ощущение движения, простора, задумчивости.
+          </div>
+          <div class="notes">фа – ля – до</div><br>
+          <button class="play-chord-btn" onclick="playChord('S')">🔊 Послушать</button>
+        </div>
+
+        <div class="function-card dominant">
+          <span class="icon">⚡</span>
+          <div class="roman">V</div>
+          <div class="name">Доминанта</div>
+          <div class="desc">
+            <b>Напряжение, вопрос, ожидание.</b><br>
+            Это «вопрос, требующий ответа». Доминанта напряжена и неустойчива — 
+            она очень хочет разрешиться в тонику, вернуться домой.
+          </div>
+          <div class="notes">соль – си – ре</div><br>
+          <button class="play-chord-btn" onclick="playChord('D')">🔊 Послушать</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-block">
+      💡 <b>Подсказка для запоминания:</b> Представь сказку. <b>I ступень</b> — это дом героя (спокойствие). 
+      Он отправляется в путь по дороге — это <b>IV ступень</b> (движение). 
+      Его ждут приключения и опасности — это <b>V ступень</b> (напряжение). 
+      И в конце он возвращается домой — снова <b>I ступень</b> (покой).
+    </div>
+
+    <div class="theory-block">
+      <h3>🎮 Выбери задание</h3>
+      <div class="menu-grid">
+        <div class="menu-card" onclick="startGame('easy')">
+          <div class="icon">🌱</div>
+          <h3>Угадай функцию</h3>
+          <p>Прослушай аккорд и определи его функцию</p>
+        </div>
+        <div class="menu-card" onclick="startGame('sequence')">
+          <div class="icon">🎭</div>
+          <h3>Мини-история</h3>
+          <p>Угадай последовательность аккордов</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИГРОВОЙ ЭКРАН -->
+  <div id="game" class="screen">
+    <div class="score-panel">
+      <span>Вопрос: <span id="qNum">1</span>/<span id="qTotal">8</span></span>
+      <span>Очки: <span id="score">0</span></span>
+      <span>Режим: <span id="modeName">—</span></span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progressBar" style="width:10%"></div></div>
+
+    <div class="question-box">
+      <div class="question-text" id="questionText">Прослушай аккорд и выбери его функцию:</div>
+      <button class="btn secondary" onclick="replayChord()">
+        🔊 Послушать ещё раз
+      </button>
+    </div>
+
+    <!-- Напоминание D-S для режима "Мини-история" -->
+    <div class="game-hint" id="gameHint" style="display:none;">
+      Помни: <span class="mini-forbidden">D — S</span>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="center">
+      <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">
+        Дальше →
+      </button>
+      <button class="btn danger" onclick="goToMenu()">← В меню</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+  <div id="results" class="screen">
+    <div class="theory-block center">
+      <h3>🎉 Молодец!</h3>
+      <div class="final-score"><span id="finalScore">0</span> / <span id="finalTotal">8</span></div>
+      <p id="resultMessage" style="font-size:1.2em; margin:20px 0; line-height:1.6;"></p>
+      <button class="btn" onclick="goToMenu()">🏠 В главное меню</button>
+      <button class="btn secondary" onclick="restartGame()">🔄 Ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Установка пути к аудиофайлам
+const AUDIO_PATH = 'audio/';
+
+// Последовательности для режима "Мини-история"
+const SEQUENCES = [
+  ['T', 'S', 'D', 'T'],
+  ['T', 'S', 'T', 'D', 'T'],
+  ['T', 'D', 'T', 'S', 'T']
+];
+
+// Функция для воспроизведения MP3 файла
+function playAudio(file, callback) {
+  const audio = new Audio(AUDIO_PATH + file + '.mp3');
+  
+  audio.onerror = (e) => {
+    console.error(`Ошибка загрузки файла ${file}.mp3:`, e);
+    alert(`Не удалось воспроизвести файл ${file}.mp3. Проверьте папку audio/ и наличие файла.`);
+    if (callback) callback();
+  };
+  
+  audio.play()
+    .then(() => {
+      if (callback) callback();
+    })
+    .catch(e => {
+      console.error(`Ошибка воспроизведения файла ${file}.mp3:`, e);
+      alert('Не удается воспроизвести звук. Возможно, браузер блокирует автоматическое воспроизведение. Нажмите на кнопку "Послушать" вручную.');
+      if (callback) callback();
+    });
+}
+
+function playChord(name) {
+  playAudio(name);
+}
+
+function playSequence(seq) {
+  let index = 0;
+  const total = seq.length;
+  const interval = setInterval(() => {
+    if (index >= total) {
+      clearInterval(interval);
+      return;
+    }
+    playAudio(seq[index]);
+    index++;
+  }, 1300);
+}
+
+let currentMode = null;
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let currentChord = null;
+let answered = false;
+
+const MODE_NAMES = {
+  'easy': 'Угадай функцию',
+  'sequence': 'Мини-история'
+};
+
+function startGame(mode) {
+  currentMode = mode;
+  currentQ = 0;
+  score = 0;
+  generateQuestions();
+  document.getElementById('modeName').textContent = MODE_NAMES[mode];
+  document.getElementById('qTotal').textContent = questions.length;
+  document.getElementById('gameHint').style.display = (mode === 'sequence') ? 'block' : 'none';
+  showScreen('game');
+  showQuestion();
+}
+
+function generateQuestions() {
+  questions = [];
+  const allChords = ['T', 'S', 'D'];
+  
+  if (currentMode === 'easy') {
+    let lastChord = null;
+    let consecutiveCount = 0;
+    
+    for (let i = 0; i < 8; i++) {
+      let availableChords;
+      
+      // Если последний аккорд уже был 2 раза подряд, исключаем его
+      if (consecutiveCount >= 2 && lastChord) {
+        availableChords = allChords.filter(chord => chord !== lastChord);
+      } else {
+        availableChords = allChords;
+      }
+      
+      const chord = availableChords[Math.floor(Math.random() * availableChords.length)];
+      
+      // Обновляем счетчик повторений
+      if (chord === lastChord) {
+        consecutiveCount++;
+      } else {
+        consecutiveCount = 1;
+        lastChord = chord;
+      }
+      
+      questions.push({
+        type: 'single',
+        chord: chord,
+        correct: chord
+      });
+    }
+  } else {
+    // Для режима "Мини-история" генерируем случайные последовательности
+    const numQuestions = 4;
+    for (let i = 0; i < numQuestions; i++) {
+      const randomIndex = Math.floor(Math.random() * SEQUENCES.length);
+      const seq = SEQUENCES[randomIndex];
+      questions.push({
+        type: 'sequence',
+        sequence: seq,
+        correct: seq.join('-')
+      });
+    }
+  }
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('score').textContent = score;
+  document.getElementById('progressBar').style.width = ((currentQ + 1) / questions.length * 100) + '%';
+  
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  
+  if (q.type === 'single') {
+    document.getElementById('questionText').innerHTML = 
+      '🎧 Прослушай аккорд. Какая это функция?';
+    
+    const opts = [
+      { key: 'T', label: 'T — Тоника', sub: 'I ступень', icon: '🏠', cls: 'opt-t' },
+      { key: 'S', label: 'S — Субдоминанта', sub: 'IV ступень', icon: '<span class="walk-right">🚶</span>', cls: 'opt-s' },
+      { key: 'D', label: 'D — Доминанта', sub: 'V ступень', icon: '⚡', cls: 'opt-d' }
+    ];
+    opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn ' + opt.cls;
+      btn.innerHTML = `<span class="big-icon">${opt.icon}</span>${opt.label}<br><small style="opacity:0.9;">${opt.sub}</small>`;
+      btn.onclick = () => checkAnswer(opt.key, btn);
+      optionsDiv.appendChild(btn);
+    });
+    
+    setTimeout(() => playChord(q.chord), 350);
+  } else {
+    document.getElementById('questionText').innerHTML = 
+      '🎭 Прослушай последовательность аккордов. Какой порядок звучал?';
+    
+    const variants = [
+      { key: 'T-S-D-T', label: 'T — S — D — T', icon: '🏠' },
+      { key: 'T-S-T-D-T', label: 'T — S — T — D — T', icon: '<span class="walk-right">🚶</span>' },
+      { key: 'T-D-T-S-T', label: 'T — D — T — S — T', icon: '⚡' }
+    ];
+    variants.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn seq-btn';
+      btn.innerHTML = `<span class="big-icon">${v.icon}</span>${v.label}`;
+      btn.onclick = () => checkAnswer(v.key, btn);
+      optionsDiv.appendChild(btn);
+    });
+    
+    setTimeout(() => playSequence(q.sequence), 350);
+  }
+  
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function replayChord() {
+  if (currentQ < questions.length) {
+    const q = questions[currentQ];
+    if (q.type === 'single') {
+      playChord(q.chord);
+    } else {
+      playSequence(q.sequence);
+    }
+  }
+}
+
+function checkAnswer(answer, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  
+  const isCorrect = (answer === q.correct);
+  
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+    showFeedback(true, getExplanation(q));
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => {
+      if (q.type === 'single' && b.textContent.includes(q.correct + ' —')) {
+        b.classList.add('correct');
+      } else if (q.type === 'sequence' && b.textContent.trim() === q.correct.replace(/-/g, ' — ')) {
+        b.classList.add('correct');
+      }
+    });
+    showFeedback(false, getExplanation(q));
+  }
+  
+  allBtns.forEach(b => b.disabled = true);
+  document.getElementById('score').textContent = score;
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function getExplanation(q) {
+  const descriptions = {
+    'T': '🏠 <b>Тоника (I ступень)</b> — покой, дом, отдых. Устойчивый аккорд.',
+    'S': '<span class="walk-right">🚶</span> <b>Субдоминанта (IV ступень)</b> — движение, путь, раздумье.',
+    'D': '⚡ <b>Доминанта (V ступень)</b> — напряжение, вопрос, ожидание.'
+  };
+  
+  if (q.type === 'single') {
+    return descriptions[q.correct];
+  } else {
+    const parts = q.correct.split('-').map(k => {
+      if (k === 'T') return '🏠 T';
+      if (k === 'S') return '<span class="walk-right">🚶</span> S';
+      return '⚡ D';
+    });
+    return 'Правильная последовательность: <b>' + parts.join(' — ') + '</b>';
+  }
+}
+
+function showFeedback(good, text) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (good ? 'good' : 'bad');
+  fb.innerHTML = (good ? '✅ Верно! ' : '❌ Не совсем. ') + text;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalTotal').textContent = questions.length;
+  const percent = score / questions.length;
+  let msg = '';
+  if (percent === 1) msg = '🌟 Блестяще! Ты уже отлично чувствуешь функции!<br>Попробуй послушать любимую песню и найти в ней тонику, субдоминанту и доминанту.';
+  else if (percent >= 0.75) msg = '👏 Отлично! Ты хорошо различаешь три главные функции.<br>Продолжай слушать внимательно — и слух станет ещё острее!';
+  else if (percent >= 0.5) msg = '👍 Неплохо! Ты уже узнаёшь функции.<br>Вернись к карточкам и послушай каждый аккорд ещё раз.';
+  else msg = '💪 Не расстраивайся! Слух развивается постепенно.<br>Послушай аккорды в разделе теории и попробуй снова.';
+  document.getElementById('resultMessage').innerHTML = msg;
+  showScreen('results');
+}
+
+function restartGame() {
+  startGame(currentMode);
+}
+
+function goToMenu() {
+  showScreen('menu');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const requiredFiles = ['T', 'S', 'D'];
+  requiredFiles.forEach(file => {
+    const testAudio = new Audio(AUDIO_PATH + file + '.mp3');
+    testAudio.addEventListener('error', () => {
+      console.error(`Файл ${file}.mp3 не найден в папке ${AUDIO_PATH}`);
+      alert(`Ошибка: файл ${file}.mp3 не найден. Проверьте папку audio/ и разместите файлы там.`);
+    });
+  });
+});
+</script>
+</body>
+</html>
