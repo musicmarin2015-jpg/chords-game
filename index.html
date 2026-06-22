@@ -412,7 +412,7 @@
           <p>Прослушай аккорд и определи его функцию</p>
         </div>
         <div class="menu-card" onclick="startGame('sequence')">
-          <div class="icon">🎭</div>
+          <div class="icon"></div>
           <h3>Мини-история</h3>
           <p>Угадай последовательность аккордов</p>
         </div>
@@ -456,15 +456,15 @@
       <h3>🎉 Молодец!</h3>
       <div class="final-score"><span id="finalScore">0</span> / <span id="finalTotal">8</span></div>
       <p id="resultMessage" style="font-size:1.2em; margin:20px 0; line-height:1.6;"></p>
-      <button class="btn" onclick="goToMenu()">🏠 В главное меню</button>
+      <button class="btn" onclick="goToMenu()"> В главное меню</button>
       <button class="btn secondary" onclick="restartGame()">🔄 Ещё раз</button>
     </div>
   </div>
 </div>
 
 <script>
-// ✅ ВОТ ИСПРАВЛЕНИЕ: путь к папке с аудиофайлами
-const AUDIO_PATH = 'audio/';
+// ✅ ПУТЬ ПУСТОЙ — файлы лежат в корне репозитория рядом с index.html
+const AUDIO_PATH = '';
 
 const SEQUENCES = [
   ['T', 'S', 'D', 'T'],
@@ -595,7 +595,7 @@ function showQuestion() {
     
     const opts = [
       { key: 'T', label: 'T — Тоника', sub: 'I ступень', icon: '🏠', cls: 'opt-t' },
-      { key: 'S', label: 'S — Субдоминанта', sub: 'IV ступень', icon: '<span class="walk-right">🚶</span>', cls: 'opt-s' },
+      { key: 'S', label: 'S — Субдоминанта', sub: 'IV ступень', icon: '<span class="walk-right"></span>', cls: 'opt-s' },
       { key: 'D', label: 'D — Доминанта', sub: 'V ступень', icon: '⚡', cls: 'opt-d' }
     ];
     opts.forEach(opt => {
@@ -682,9 +682,9 @@ function getExplanation(q) {
     return descriptions[q.correct];
   } else {
     const parts = q.correct.split('-').map(k => {
-      if (k === 'T') return '🏠 T';
-      if (k === 'S') return '<span class="walk-right">🚶</span> S';
-      return '⚡ D';
+      if (k === 'T') return ' T';
+      if (k === 'S') return '<span class="walk-right"></span> S';
+      return ' D';
     });
     return 'Правильная последовательность: <b>' + parts.join(' — ') + '</b>';
   }
